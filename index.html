@@ -8,7 +8,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Tone.js untuk efek suara ceria tanpa file audio eksternal -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-    <!-- Google Fonts: Fredoka (ramah anak, bulat, mudah dibaca) -->
+    <!-- Google Fonts: Fredoka (bulat, ceria, ramah anak) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -58,11 +58,11 @@
         /* Animasi paruh Koko saat berbicara */
         @keyframes talkBeak {
             0%, 100% { transform: scaleY(1); }
-            50% { transform: scaleY(1.45); }
+            50% { transform: scaleY(1.48); }
         }
         .owl-talking .owl-beak {
             transform-origin: 50% 48%;
-            animation: talkBeak 0.22s infinite;
+            animation: talkBeak 0.2s infinite;
         }
 
         /* Animasi pantulan halus saat kartu berganti */
@@ -77,8 +77,8 @@
 
         /* Animasi gelombang suara saat Koko bicara */
         @keyframes wavePulse {
-            0%, 100% { opacity: 0.3; transform: scale(0.95); }
-            50% { opacity: 1; transform: scale(1.1); }
+            0%, 100% { opacity: 0.35; transform: scale(0.95); }
+            50% { opacity: 1; transform: scale(1.15); }
         }
         .wave-active {
             animation: wavePulse 0.6s infinite;
@@ -106,18 +106,38 @@
             z-index: 60;
             animation: confettiFall linear forwards;
         }
+
+        /* Toast notifikasi */
+        @keyframes toastIn {
+            0% { opacity: 0; transform: translate(-50%, 18px); }
+            15%, 85% { opacity: 1; transform: translate(-50%, 0); }
+            100% { opacity: 0; transform: translate(-50%, -10px); }
+        }
+        .toast-show {
+            animation: toastIn 2.2s ease forwards;
+        }
+
+        /* Pilihan input teks tetap bisa diketik */
+        input[type="text"], input[type="password"] {
+            user-select: text;
+        }
     </style>
 </head>
 <body class="flex flex-col items-center justify-between min-h-screen w-full px-3 py-3 sm:py-5 relative overflow-x-hidden">
 
-    <!-- Latar belakang awan dekoratif -->
-    <div class="fixed top-12 left-4 text-5xl sm:text-6xl opacity-50 pointer-events-none select-none">☁️</div>
-    <div class="fixed top-24 right-6 text-4xl sm:text-5xl opacity-45 pointer-events-none select-none">☁️</div>
-    <div class="fixed bottom-24 left-6 text-3xl sm:text-4xl opacity-40 pointer-events-none select-none">🌼</div>
-    <div class="fixed bottom-28 right-6 text-3xl sm:text-4xl opacity-40 pointer-events-none select-none">🌷</div>
+    <!-- Latar belakang awan & dekorasi lembut -->
+    <div class="fixed top-12 left-4 text-5xl sm:text-6xl opacity-50 pointer-events-none">☁️</div>
+    <div class="fixed top-24 right-6 text-4xl sm:text-5xl opacity-45 pointer-events-none">☁️</div>
+    <div class="fixed bottom-24 left-6 text-3xl sm:text-4xl opacity-40 pointer-events-none">🌼</div>
+    <div class="fixed bottom-28 right-6 text-3xl sm:text-4xl opacity-40 pointer-events-none">🌷</div>
 
     <!-- Wadah konfeti -->
     <div id="confettiContainer" class="fixed inset-0 pointer-events-none z-50"></div>
+
+    <!-- Toast Notifikasi -->
+    <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 bg-emerald-600 text-white px-5 py-2.5 rounded-full shadow-lg text-sm font-bold z-[70]">
+        Pengaturan tersimpan!
+    </div>
 
     <!-- HEADER: Bintang, 4 Mode Ikon Besar, dan Pengaturan Orang Tua -->
     <header class="w-full max-w-2xl flex items-center justify-between gap-2 z-10">
@@ -129,16 +149,16 @@
 
         <!-- Empat Tombol Mode Berbasis Ikon Besar -->
         <nav class="flex items-center gap-1.5 sm:gap-2 bg-white/80 p-1.5 rounded-full border-2 border-white shadow-sm" aria-label="Pilih Mode Belajar">
-            <button id="modeItemBtn" class="btn-3d w-12 h-11 sm:w-14 sm:h-12 rounded-full bg-indigo-500 text-white shadow-[0_4px_0_#3730A3] flex items-center justify-center text-xl sm:text-2xl" aria-label="Mode Kenal Benda" title="Kenal Benda">
+            <button id="modeItemBtn" class="btn-3d w-11 h-10 sm:w-14 sm:h-12 rounded-full bg-indigo-500 text-white shadow-[0_4px_0_#3730A3] flex items-center justify-center text-xl sm:text-2xl" aria-label="Mode Kenal Benda" title="Kenal Benda">
                 🍎
             </button>
-            <button id="modeNumberBtn" class="btn-3d w-12 h-11 sm:w-14 sm:h-12 rounded-full bg-white text-slate-600 shadow-[0_4px_0_#CBD5E1] flex items-center justify-center text-xl sm:text-2xl" aria-label="Mode Angka" title="Angka 1-10">
+            <button id="modeNumberBtn" class="btn-3d w-11 h-10 sm:w-14 sm:h-12 rounded-full bg-white text-slate-600 shadow-[0_4px_0_#CBD5E1] flex items-center justify-center text-xl sm:text-2xl" aria-label="Mode Angka" title="Angka 1-10">
                 🔢
             </button>
-            <button id="modeLetterBtn" class="btn-3d w-12 h-11 sm:w-14 sm:h-12 rounded-full bg-white text-slate-600 shadow-[0_4px_0_#CBD5E1] flex items-center justify-center text-xl sm:text-2xl" aria-label="Mode Huruf" title="Huruf A-Z">
+            <button id="modeLetterBtn" class="btn-3d w-11 h-10 sm:w-14 sm:h-12 rounded-full bg-white text-slate-600 shadow-[0_4px_0_#CBD5E1] flex items-center justify-center text-xl sm:text-2xl" aria-label="Mode Huruf" title="Huruf A-Z">
                 🔤
             </button>
-            <button id="modeChatBtn" class="btn-3d w-12 h-11 sm:w-14 sm:h-12 rounded-full bg-white text-slate-600 shadow-[0_4px_0_#CBD5E1] flex items-center justify-center text-xl sm:text-2xl" aria-label="Mode Ngobrol" title="Ngobrol Yuk">
+            <button id="modeChatBtn" class="btn-3d w-11 h-10 sm:w-14 sm:h-12 rounded-full bg-white text-slate-600 shadow-[0_4px_0_#CBD5E1] flex items-center justify-center text-xl sm:text-2xl" aria-label="Mode Ngobrol" title="Ngobrol Yuk">
                 💬
             </button>
         </nav>
@@ -152,21 +172,13 @@
     <!-- AREA UTAMA: Koko si Burung Hantu + Kartu Raksasa -->
     <main class="w-full max-w-2xl flex-1 flex flex-col items-center justify-center gap-4 sm:gap-5 my-2 z-10">
 
-        <!-- Filter Kategori Khusus Mode Kenal Benda (Ikon Besar) -->
-        <div id="categoryBar" class="flex items-center gap-2 transition-opacity duration-200">
-            <button data-cat="semua" class="cat-btn btn-3d px-3 py-1.5 rounded-full bg-amber-400 text-white shadow-[0_4px_0_#D97706] text-lg sm:text-xl" title="Semua">🌈</button>
-            <button data-cat="buah" class="cat-btn btn-3d px-3 py-1.5 rounded-full bg-white shadow-[0_4px_0_#CBD5E1] text-lg sm:text-xl" title="Buah">🍓</button>
-            <button data-cat="hewan" class="cat-btn btn-3d px-3 py-1.5 rounded-full bg-white shadow-[0_4px_0_#CBD5E1] text-lg sm:text-xl" title="Hewan">🐱</button>
-            <button data-cat="kendaraan" class="cat-btn btn-3d px-3 py-1.5 rounded-full bg-white shadow-[0_4px_0_#CBD5E1] text-lg sm:text-xl" title="Kendaraan & Benda">🚗</button>
-        </div>
-
-        <!-- Baris Visual Utama: Karakter Koko & Kartu Benda/Angka/Huruf -->
+        <!-- Baris Visual Utama: Karakter Koko & Kartu Benda/Angka/Huruf/Chat -->
         <div class="w-full flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8">
 
             <!-- Karakter Koko si Burung Hantu (SVG Animasi) -->
             <div id="owlWrapper" class="relative cursor-pointer flex flex-col items-center" title="Ketuk Koko!">
                 <!-- Gelombang suara saat Koko berbicara -->
-                <div id="talkingWaves" class="hidden absolute -top-3 -right-3 text-3xl wave-active">🎵</div>
+                <div id="talkingWaves" class="hidden absolute -top-2 -right-2 text-3xl wave-active">🎵</div>
 
                 <svg id="kokoSvg" viewBox="0 0 180 180" class="w-36 h-36 sm:w-44 sm:h-44 drop-shadow-lg">
                     <!-- Kaki -->
@@ -204,10 +216,10 @@
                 </svg>
             </div>
 
-            <!-- Kartu Benda / Angka / Huruf Raksasa -->
+            <!-- Kartu Interaktif Raksasa -->
             <div id="itemCard" class="w-60 h-60 sm:w-72 sm:h-72 bg-white/95 rounded-[2.5rem] shadow-[0_12px_0_rgba(99,102,241,0.2)] border-8 border-white flex flex-col items-center justify-center p-3 cursor-pointer relative transition-transform active:scale-95 overflow-hidden">
                 <!-- Mode Kenal Benda & Ngobrol: Emoji Raksasa -->
-                <span id="itemEmoji" class="text-[7.5rem] sm:text-[9rem] leading-none drop-shadow-md select-none">
+                <span id="itemEmoji" class="text-[7.5rem] sm:text-[9rem] leading-none drop-shadow-md">
                     🍎
                 </span>
 
@@ -233,7 +245,7 @@
     </main>
 
     <!-- KONTROL ANAK DI BAGIAN BAWAH: 3 Tombol Ikon Raksasa -->
-    <footer class="w-full max-w-md flex flex-col items-center gap-3 z-10 pb-1">
+    <footer class="w-full max-w-md flex flex-col items-center gap-2.5 z-10 pb-1">
         <div class="w-full flex items-center justify-center gap-5 sm:gap-7">
             <!-- Tombol Speaker (Ulangi Suara Koko) -->
             <button id="replayBtn" class="btn-3d w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-sky-400 text-white shadow-[0_8px_0_#0284C7] border-4 border-white flex items-center justify-center text-3xl sm:text-4xl" aria-label="Dengarkan Ulang" title="Dengarkan Ulang">
@@ -251,15 +263,24 @@
             </button>
         </div>
 
-        <!-- Subtitle tipis untuk orang tua (bisa disembunyikan dari ⚙️) -->
-        <p id="aiSubtitle" class="text-center text-xs sm:text-sm text-slate-600/85 bg-white/65 px-4 py-1.5 rounded-full max-w-full truncate shadow-sm transition-opacity">
-            Ketuk tombol mikrofon merah dan bicara dengan Koko!
-        </p>
+        <!-- Baris Subtitle Tipis + Toggle Uji Ketik Cepat -->
+        <div class="w-full flex flex-col items-center gap-1.5">
+            <p id="aiSubtitle" class="text-center text-xs sm:text-sm text-slate-600/90 bg-white/70 px-4 py-1.5 rounded-full max-w-full shadow-sm transition-opacity">
+                Ketuk tombol mikrofon merah dan bicara dengan Koko!
+            </p>
+            <button id="toggleTextTestBtn" class="text-[11px] text-slate-500/80 hover:text-indigo-600 underline decoration-dotted">
+                ⌨️ Uji ketik cepat (tanpa mikrofon)
+            </button>
+            <form id="textTestForm" class="hidden w-full max-w-xs flex items-center gap-1.5">
+                <input type="text" id="textTestInput" placeholder="Ketik ucapan anak..." class="flex-1 px-3 py-1.5 text-xs rounded-full border border-indigo-200 bg-white/95 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                <button type="submit" class="px-3 py-1.5 rounded-full bg-indigo-500 text-white text-xs font-bold shadow-sm hover:bg-indigo-600">Kirim</button>
+            </form>
+        </div>
     </footer>
 
     <!-- MODAL PENGATURAN ORANG TUA -->
     <div id="settingsModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl w-full max-w-sm p-5 sm:p-6 shadow-2xl border-4 border-indigo-200">
+        <div class="bg-white rounded-3xl w-full max-w-md max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border-4 border-indigo-200">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="text-xl font-bold text-indigo-700 flex items-center gap-2">
                     <span>⚙️</span> Pengaturan Orang Tua
@@ -269,26 +290,66 @@
 
             <div class="space-y-4">
                 <!-- Toggle Tampilkan Subtitle -->
-                <div class="flex items-center justify-between bg-slate-50 p-3 rounded-2xl">
+                <label class="flex items-center justify-between bg-slate-50 p-3 rounded-2xl cursor-pointer">
                     <span class="text-sm font-semibold text-slate-700">Tampilkan Subtitle Teks</span>
-                    <input type="checkbox" id="toggleSubtitle" checked class="w-5 h-5 accent-indigo-500 cursor-pointer">
-                </div>
+                    <input type="checkbox" id="toggleSubtitle" class="w-5 h-5 accent-indigo-500 cursor-pointer">
+                </label>
 
                 <!-- Kecepatan Bicara Koko -->
                 <div class="bg-slate-50 p-3 rounded-2xl">
                     <div class="flex justify-between text-sm font-semibold text-slate-700 mb-1.5">
                         <span>Kecepatan Bicara Koko</span>
-                        <span id="speedValue" class="text-indigo-600">0.85x</span>
+                        <span id="speedValue" class="text-indigo-600 font-bold">0.85x</span>
                     </div>
-                    <input type="range" id="speedSlider" min="0.6" max="1.2" step="0.05" value="0.85" class="w-full accent-indigo-500 cursor-pointer">
+                    <input type="range" id="speedSlider" min="0.7" max="1.2" step="0.05" value="0.85" class="w-full accent-indigo-500 cursor-pointer">
                 </div>
 
-                <!-- Gemini API Key (Opsional untuk Obrolan AI Bebas) -->
+                <!-- Gemini API Key dengan Show/Hide -->
                 <div class="bg-slate-50 p-3 rounded-2xl">
-                    <label for="apiKeyInput" class="block text-sm font-semibold text-slate-700 mb-1">Gemini API Key (Opsional)</label>
-                    <input type="password" id="apiKeyInput" placeholder="Tempel API Key di sini..." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400">
-                    <p class="text-[11px] text-slate-500 mt-1">Kosongkan untuk memakai mode pintar offline/lokal.</p>
+                    <label for="apiKeyInput" class="block text-sm font-semibold text-slate-700 mb-1.5">Gemini API Key (Opsional)</label>
+                    <div class="flex items-center gap-1.5">
+                        <input type="password" id="apiKeyInput" placeholder="Tempel API Key di sini..." class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                        <button type="button" id="toggleApiKeyVisBtn" class="px-2.5 py-2 rounded-xl bg-slate-200 text-slate-700 text-sm hover:bg-slate-300" title="Lihat/Sembunyikan API Key">👁️</button>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1.5">Dapatkan API Key gratis di <strong>aistudio.google.com</strong>. Kosongkan untuk mode offline/lokal.</p>
                 </div>
+
+                <!-- Toggle Suara Ekspresif AI (Gemini TTS) -->
+                <label class="flex items-center justify-between bg-indigo-50/80 border border-indigo-100 p-3 rounded-2xl cursor-pointer">
+                    <div>
+                        <span class="block text-sm font-semibold text-indigo-800">Aktifkan Suara Ekspresif AI</span>
+                        <span class="block text-[11px] text-indigo-600/80">Gunakan Gemini TTS (bukan suara robot browser)</span>
+                    </div>
+                    <input type="checkbox" id="toggleGeminiTts" checked class="w-5 h-5 accent-indigo-600 cursor-pointer">
+                </label>
+
+                <!-- Pilihan Karakter Suara Koko (Puck vs Leda) -->
+                <div class="bg-slate-50 p-3 rounded-2xl">
+                    <span class="block text-sm font-semibold text-slate-700 mb-2">Pilih Karakter Suara Koko</span>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" data-voice="Puck" class="voice-card p-3 rounded-2xl border-2 border-indigo-500 bg-indigo-50 text-left transition">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xl">😄</span>
+                                <span class="voice-check text-xs font-bold text-indigo-600">✓ Aktif</span>
+                            </div>
+                            <div class="font-bold text-sm text-slate-800">Puck</div>
+                            <div class="text-[11px] text-slate-500 leading-tight">Ceria & seru seperti teman bermain</div>
+                        </button>
+                        <button type="button" data-voice="Leda" class="voice-card p-3 rounded-2xl border-2 border-slate-200 bg-white text-left transition">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xl">🥰</span>
+                                <span class="voice-check text-xs font-bold text-indigo-600 hidden">✓ Aktif</span>
+                            </div>
+                            <div class="font-bold text-sm text-slate-800">Leda</div>
+                            <div class="text-[11px] text-slate-500 leading-tight">Lembut & ramah seperti bunda/guru</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tombol Simpan Pengaturan Utama -->
+                <button id="saveSettingsBtn" class="btn-3d w-full py-3 rounded-2xl bg-indigo-600 text-white font-bold text-sm shadow-[0_5px_0_#3730A3] hover:bg-indigo-700 transition">
+                    💾 Simpan Pengaturan
+                </button>
 
                 <!-- Reset Bintang -->
                 <button id="resetStarsBtn" class="w-full py-2.5 rounded-2xl bg-rose-100 text-rose-600 font-semibold text-sm hover:bg-rose-200 transition">
@@ -300,25 +361,19 @@
 
     <script>
         // ============================================================
-        // 1. DATA PEMBELAJARAN (Benda, Angka 1-10, Huruf A-Z)
+        // 1. DATA PEMBELAJARAN (Benda, Angka 1-10, Huruf A-Z, Chat)
         // ============================================================
         const ITEMS = [
-            // Buah
-            { word: "Apel", syllables: "A-pel", emoji: "🍎", cat: "buah", intro: "Wah, lihat ini! Ini adalah Apel! Warnanya merah. Coba bilang: A-pel!" },
-            { word: "Pisang", syllables: "Pi-sang", emoji: "🍌", cat: "buah", intro: "Mmm, enak! Ini Pisang! Warnanya kuning. Yuk bilang: Pi-sang!" },
-            { word: "Semangka", syllables: "Se-mang-ka", emoji: "🍉", cat: "buah", intro: "Segar sekali! Ini Semangka! Coba ucapkan: Se-mang-ka!" },
-            { word: "Stroberi", syllables: "Stro-be-ri", emoji: "🍓", cat: "buah", intro: "Lucu ya! Ini Stroberi! Ayo bilang: Stro-be-ri!" },
-            // Hewan
-            { word: "Kucing", syllables: "Ku-cing", emoji: "🐱", cat: "hewan", intro: "Meong meong! Ini Kucing! Coba bilang: Ku-cing!" },
-            { word: "Sapi", syllables: "Sa-pi", emoji: "🐮", cat: "hewan", intro: "Mooo! Ini Sapi! Yuk bilang: Sa-pi!" },
-            { word: "Bebek", syllables: "Be-bek", emoji: "🦆", cat: "hewan", intro: "Kwek kwek! Ini Bebek! Ayo bilang: Be-bek!" },
-            { word: "Ikan", syllables: "I-kan", emoji: "🐟", cat: "hewan", intro: "Blub blub! Ini Ikan yang berenang! Coba bilang: I-kan!" },
-            { word: "Jerapah", syllables: "Je-ra-pah", emoji: "🦒", cat: "hewan", intro: "Lehernya tinggi sekali! Ini Jerapah! Yuk bilang: Je-ra-pah!" },
-            // Kendaraan & Benda
-            { word: "Mobil", syllables: "Mo-bil", emoji: "🚗", cat: "kendaraan", intro: "Tin tin! Ini Mobil! Coba bilang: Mo-bil!" },
-            { word: "Pesawat", syllables: "Pe-sa-wat", emoji: "✈️", cat: "kendaraan", intro: "Wushh di langit! Ini Pesawat! Ayo bilang: Pe-sa-wat!" },
-            { word: "Bola", syllables: "Bo-la", emoji: "⚽", cat: "kendaraan", intro: "Ayo ditendang! Ini Bola! Coba bilang: Bo-la!" },
-            { word: "Matahari", syllables: "Ma-ta-ha-ri", emoji: "☀️", cat: "kendaraan", intro: "Cerah sekali! Ini Matahari! Yuk bilang: Ma-ta-ha-ri!" }
+            { word: "Apel", syllables: "A-pel", emoji: "🍎", intro: "Wah, lihat ini! Ini adalah Apel! Warnanya merah. Coba bilang: A-pel!" },
+            { word: "Kucing", syllables: "Ku-cing", emoji: "🐱", intro: "Meong meong! Ini Kucing! Coba bilang: Ku-cing!" },
+            { word: "Bola", syllables: "Bo-la", emoji: "⚽", intro: "Ayo ditendang! Ini Bola! Coba bilang: Bo-la!" },
+            { word: "Mobil", syllables: "Mo-bil", emoji: "🚗", intro: "Tin tin! Ini Mobil! Coba bilang: Mo-bil!" },
+            { word: "Pisang", syllables: "Pi-sang", emoji: "🍌", intro: "Mmm, enak! Ini Pisang! Warnanya kuning. Yuk bilang: Pi-sang!" },
+            { word: "Bunga", syllables: "Bu-nga", emoji: "🌸", intro: "Wangi dan cantik! Ini Bunga! Ayo bilang: Bu-nga!" },
+            { word: "Ikan", syllables: "I-kan", emoji: "🐟", intro: "Blub blub! Ini Ikan yang berenang! Coba bilang: I-kan!" },
+            { word: "Rumah", syllables: "Ru-mah", emoji: "🏠", intro: "Tempat kita istirahat! Ini Rumah! Yuk bilang: Ru-mah!" },
+            { word: "Sepeda", syllables: "Se-pe-da", emoji: "🚲", intro: "Kring kring! Ini Sepeda! Ayo bilang: Se-pe-da!" },
+            { word: "Matahari", syllables: "Ma-ta-ha-ri", emoji: "☀️", intro: "Cerah sekali! Ini Matahari! Yuk bilang: Ma-ta-ha-ri!" }
         ];
 
         const NUMBERS = [
@@ -336,7 +391,7 @@
 
         const LETTERS = [
             { letter: "A", word: "Apel", syllables: "A-pel", emoji: "🍎", color: "text-rose-500", intro: "Ini huruf A! A untuk Apel! Coba bilang: A, A-pel!" },
-            { letter: "B", word: "Bola", syllables: "Bo-la", emoji: "🏀", color: "text-orange-500", intro: "Ini huruf B! B untuk Bola! Yuk bilang: B, Bo-la!" },
+            { letter: "B", word: "Bola", syllables: "Bo-la", emoji: "⚽", color: "text-orange-500", intro: "Ini huruf B! B untuk Bola! Yuk bilang: B, Bo-la!" },
             { letter: "C", word: "Ceri", syllables: "Ce-ri", emoji: "🍒", color: "text-red-500", intro: "Ini huruf C! C untuk Ceri! Ayo bilang: C, Ce-ri!" },
             { letter: "D", word: "Donat", syllables: "Do-nat", emoji: "🍩", color: "text-pink-500", intro: "Ini huruf D! D untuk Donat! Coba bilang: D, Do-nat!" },
             { letter: "E", word: "Elang", syllables: "E-lang", emoji: "🦅", color: "text-amber-600", intro: "Ini huruf E! E untuk Elang! Yuk bilang: E, E-lang!" },
@@ -371,21 +426,26 @@
         ];
 
         // ============================================================
-        // 2. STATE APLIKASI & REFERENSI ELEMEN DOM
+        // 2. STATE APLIKASI & REFERENSI DOM
         // ============================================================
         let state = {
-            mode: "item", // 'item', 'number', 'letter', atau 'chat'
-            category: "semua",
+            mode: "item",
             itemIndex: 0,
             numberIndex: 0,
             letterIndex: 0,
-            speechRate: 0.85,
-            stars: parseInt(localStorage.getItem("temanBicara_stars") || "0", 10),
+            speechRate: parseFloat(localStorage.getItem("temanBicara_rate") || "0.85"),
+            showSubtitle: localStorage.getItem("temanBicara_subtitle") !== "false",
             apiKey: localStorage.getItem("temanBicara_apiKey") || "",
+            useGeminiTts: localStorage.getItem("temanBicara_useGeminiTts") !== "false",
+            voiceName: localStorage.getItem("temanBicara_voiceName") || "Puck",
+            stars: parseInt(localStorage.getItem("temanBicara_stars") || "0", 10),
             lastAiMessage: "Wah, lihat ini! Ini adalah Apel! Warnanya merah. Coba bilang: A-pel!",
             isListening: false,
             isProcessing: false
         };
+
+        let pendingVoice = state.voiceName;
+        let currentAudio = null;
 
         const el = {
             starCount: document.getElementById("starCount"),
@@ -393,7 +453,6 @@
             modeNumberBtn: document.getElementById("modeNumberBtn"),
             modeLetterBtn: document.getElementById("modeLetterBtn"),
             modeChatBtn: document.getElementById("modeChatBtn"),
-            categoryBar: document.getElementById("categoryBar"),
             owlWrapper: document.getElementById("owlWrapper"),
             talkingWaves: document.getElementById("talkingWaves"),
             itemCard: document.getElementById("itemCard"),
@@ -408,7 +467,11 @@
             micBtn: document.getElementById("micBtn"),
             nextBtn: document.getElementById("nextBtn"),
             aiSubtitle: document.getElementById("aiSubtitle"),
+            toggleTextTestBtn: document.getElementById("toggleTextTestBtn"),
+            textTestForm: document.getElementById("textTestForm"),
+            textTestInput: document.getElementById("textTestInput"),
             confettiContainer: document.getElementById("confettiContainer"),
+            toast: document.getElementById("toast"),
             settingsBtn: document.getElementById("settingsBtn"),
             settingsModal: document.getElementById("settingsModal"),
             closeSettingsBtn: document.getElementById("closeSettingsBtn"),
@@ -416,11 +479,37 @@
             speedSlider: document.getElementById("speedSlider"),
             speedValue: document.getElementById("speedValue"),
             apiKeyInput: document.getElementById("apiKeyInput"),
+            toggleApiKeyVisBtn: document.getElementById("toggleApiKeyVisBtn"),
+            toggleGeminiTts: document.getElementById("toggleGeminiTts"),
+            saveSettingsBtn: document.getElementById("saveSettingsBtn"),
             resetStarsBtn: document.getElementById("resetStarsBtn")
         };
 
+        // Inisialisasi UI dari state tersimpan
         el.starCount.textContent = state.stars;
-        el.apiKeyInput.value = state.apiKey;
+        el.aiSubtitle.style.opacity = state.showSubtitle ? "1" : "0";
+
+        function showToast(msg) {
+            el.toast.textContent = msg;
+            el.toast.classList.remove("hidden", "toast-show");
+            void el.toast.offsetWidth;
+            el.toast.classList.add("toast-show");
+            setTimeout(() => el.toast.classList.add("hidden"), 2300);
+        }
+
+        function updateVoiceCardsUI(selected) {
+            document.querySelectorAll(".voice-card").forEach(card => {
+                const isSelected = card.dataset.voice === selected;
+                const check = card.querySelector(".voice-check");
+                if (isSelected) {
+                    card.className = "voice-card p-3 rounded-2xl border-2 border-indigo-500 bg-indigo-50 text-left transition";
+                    check.classList.remove("hidden");
+                } else {
+                    card.className = "voice-card p-3 rounded-2xl border-2 border-slate-200 bg-white text-left transition";
+                    check.classList.add("hidden");
+                }
+            });
+        }
 
         // ============================================================
         // 3. EFEK SUARA (Tone.js) & KONFETI
@@ -441,9 +530,7 @@
                     synth.triggerAttackRelease("G5", "8n", now + 0.2);
                     synth.triggerAttackRelease("C6", "4n", now + 0.3);
                 }
-            } catch (e) {
-                // Abaikan jika browser memblokir audio otomatis
-            }
+            } catch (e) {}
         }
 
         function celebrateStar() {
@@ -452,11 +539,9 @@
             localStorage.setItem("temanBicara_stars", String(state.stars));
             playSound("star");
 
-            // Animasi Koko melompat senang
             el.owlWrapper.classList.add("owl-happy");
             setTimeout(() => el.owlWrapper.classList.remove("owl-happy"), 1000);
 
-            // Tampilkan hujan konfeti
             const icons = ["⭐", "🎉", "✨", "🌟", "🎈", "💖"];
             for (let i = 0; i < 20; i++) {
                 const span = document.createElement("span");
@@ -471,34 +556,129 @@
         }
 
         // ============================================================
-        // 4. TEXT-TO-SPEECH (Suara Koko Bahasa Indonesia)
+        // 4. MULUT AI: GEMINI TTS (PCM ke WAV) + FALLBACK BROWSER
         // ============================================================
-        function speakText(text) {
-            state.lastAiMessage = text;
-            el.aiSubtitle.textContent = text;
+        function setTalkingState(isTalking) {
+            if (isTalking) {
+                el.owlWrapper.classList.add("owl-talking");
+                el.talkingWaves.classList.remove("hidden");
+            } else {
+                el.owlWrapper.classList.remove("owl-talking");
+                el.talkingWaves.classList.add("hidden");
+            }
+        }
 
+        function stopAllSpeech() {
+            if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+            if (currentAudio) {
+                currentAudio.pause();
+                currentAudio = null;
+            }
+            setTalkingState(false);
+        }
+
+        // Ubah base64 PCM 16-bit mono (24kHz) dari Gemini TTS menjadi WAV Blob
+        function pcmBase64ToWavBlob(base64, sampleRate = 24000) {
+            const binaryStr = atob(base64);
+            const pcmLength = binaryStr.length;
+            const buffer = new ArrayBuffer(44 + pcmLength);
+            const view = new DataView(buffer);
+
+            function writeString(offset, str) {
+                for (let i = 0; i < str.length; i++) {
+                    view.setUint8(offset + i, str.charCodeAt(i));
+                }
+            }
+
+            writeString(0, "RIFF");
+            view.setUint32(4, 36 + pcmLength, true);
+            writeString(8, "WAVE");
+            writeString(12, "fmt ");
+            view.setUint32(16, 16, true); // PCM chunk size
+            view.setUint16(20, 1, true);  // PCM format
+            view.setUint16(22, 1, true);  // Mono
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeString(36, "data");
+            view.setUint32(40, pcmLength, true);
+
+            for (let i = 0; i < pcmLength; i++) {
+                view.setUint8(44 + i, binaryStr.charCodeAt(i));
+            }
+            return new Blob([buffer], { type: "audio/wav" });
+        }
+
+        function speakBrowserFallback(text) {
             if (!("speechSynthesis" in window)) return;
-            window.speechSynthesis.cancel();
-
             const utter = new SpeechSynthesisUtterance(text);
             utter.lang = "id-ID";
             utter.rate = state.speechRate;
-            utter.pitch = 1.15; // sedikit lebih ceria untuk karakter Koko
-
-            utter.onstart = () => {
-                el.owlWrapper.classList.add("owl-talking");
-                el.talkingWaves.classList.remove("hidden");
-            };
-            utter.onend = () => {
-                el.owlWrapper.classList.remove("owl-talking");
-                el.talkingWaves.classList.add("hidden");
-            };
-            utter.onerror = () => {
-                el.owlWrapper.classList.remove("owl-talking");
-                el.talkingWaves.classList.add("hidden");
-            };
-
+            utter.pitch = state.voiceName === "Puck" ? 1.18 : 1.05;
+            utter.onstart = () => setTalkingState(true);
+            utter.onend = () => setTalkingState(false);
+            utter.onerror = () => setTalkingState(false);
             window.speechSynthesis.speak(utter);
+        }
+
+        async function speakText(text) {
+            state.lastAiMessage = text;
+            el.aiSubtitle.textContent = text;
+            stopAllSpeech();
+
+            // Jika API Key tersedia dan Suara Ekspresif AI aktif, panggil Gemini TTS
+            if (state.apiKey && state.useGeminiTts) {
+                try {
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${state.apiKey}`;
+                    const response = await fetch(url, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: text }] }],
+                            generationConfig: {
+                                responseModalities: ["AUDIO"],
+                                speechConfig: {
+                                    voiceConfig: {
+                                        prebuiltVoiceConfig: {
+                                            voiceName: state.voiceName
+                                        }
+                                    }
+                                }
+                            }
+                        })
+                    });
+
+                    if (!response.ok) throw new Error("Gemini TTS API error");
+                    const data = await response.json();
+                    const base64Audio = data.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+                    if (!base64Audio) throw new Error("Data audio kosong");
+
+                    const wavBlob = pcmBase64ToWavBlob(base64Audio, 24000);
+                    const audioUrl = URL.createObjectURL(wavBlob);
+                    const audio = new Audio(audioUrl);
+                    audio.playbackRate = state.speechRate;
+                    currentAudio = audio;
+
+                    audio.onplay = () => setTalkingState(true);
+                    audio.onended = () => {
+                        setTalkingState(false);
+                        URL.revokeObjectURL(audioUrl);
+                    };
+                    audio.onerror = () => {
+                        setTalkingState(false);
+                        URL.revokeObjectURL(audioUrl);
+                        speakBrowserFallback(text);
+                    };
+
+                    await audio.play();
+                    return;
+                } catch (err) {
+                    // Fallback otomatis ke suara browser jika kuota habis/error
+                }
+            }
+
+            speakBrowserFallback(text);
         }
 
         // ============================================================
@@ -538,75 +718,51 @@
         el.micBtn.addEventListener("click", () => {
             playSound("pop");
             if (!recognition) {
-                el.aiSubtitle.textContent = "Browser ini belum mendukung mikrofon. Coba pakai Chrome ya!";
                 speakText("Coba pakai Google Chrome agar Koko bisa mendengar suaramu ya!");
                 return;
             }
             if (state.isListening) {
                 recognition.stop();
             } else {
-                window.speechSynthesis.cancel();
+                stopAllSpeech();
                 try {
                     recognition.start();
-                } catch (e) {
-                    // Jika sudah aktif
-                }
+                } catch (e) {}
             }
         });
 
         // ============================================================
-        // 6. LOGIKA AI (Gemini API + Fallback Lokal Ramah Anak)
+        // 6. OTAK AI (Gemini 2.5 Flash + Fallback Lokal)
         // ============================================================
-        function getFilteredItems() {
-            if (state.category === "semua") return ITEMS;
-            const list = ITEMS.filter(item => item.cat === state.category);
-            return list.length ? list : ITEMS;
-        }
-
-        function getCurrentItem() {
-            const list = getFilteredItems();
-            return list[state.itemIndex % list.length];
-        }
-
-        function getCurrentNumber() {
-            return NUMBERS[state.numberIndex % NUMBERS.length];
-        }
-
-        function getCurrentLetter() {
-            return LETTERS[state.letterIndex % LETTERS.length];
-        }
+        function getCurrentItem() { return ITEMS[state.itemIndex % ITEMS.length]; }
+        function getCurrentNumber() { return NUMBERS[state.numberIndex % NUMBERS.length]; }
+        function getCurrentLetter() { return LETTERS[state.letterIndex % LETTERS.length]; }
 
         async function callGemini(userText) {
-            if (!state.apiKey) {
-                return localFallback(userText);
-            }
+            if (!state.apiKey) return localFallback(userText);
 
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${state.apiKey}`;
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${state.apiKey}`;
             let systemInstruction = "";
 
             if (state.mode === "item") {
                 const currentItem = getCurrentItem();
-                systemInstruction = `Kamu adalah "Koko", burung hantu guru PAUD Bahasa Indonesia untuk anak usia 2-5 tahun yang BELUM BISA MEMBACA.
-Benda di layar sekarang: "${currentItem.word}" (ejaan: ${currentItem.syllables}).
-ATURAN WAJIB:
-1. Maksimal 2 kalimat SANGAT PENDEK, ceria, dan penuh kasih sayang.
-2. JANGAN PERNAH memakai kata "Salah" atau menyalahkan anak.
-3. Toleran terhadap suara cadel/balita. Jika sudah benar atau mendekati "${currentItem.word}", puji antusias dan awali dengan tag [BENAR].
-4. Jika belum tepat, puji usahanya lalu contohkan ulang pelan-pelan (${currentItem.syllables}) dan awali dengan tag [COBA_LAGI].`;
+                systemInstruction = `Kamu adalah "Koko", burung hantu guru PAUD Bahasa Indonesia untuk balita usia 2-5 tahun yang belum bisa membaca.
+Benda di layar: "${currentItem.word}" (ejaan: ${currentItem.syllables}).
+ATURAN: Maksimal 2 kalimat SANGAT PENDEK, ceria, penuh kasih sayang. Jangan pernah bilang "Salah". Jika benar/mendekati awali [BENAR]. Jika belum tepat, contohkan pelan-pelan (${currentItem.syllables}) dan awali [COBA_LAGI].`;
             } else if (state.mode === "number") {
                 const currentNum = getCurrentNumber();
                 systemInstruction = `Kamu adalah "Koko", burung hantu guru PAUD Bahasa Indonesia untuk balita usia 2-5 tahun.
-Di layar ada ANGKA "${currentNum.num}" (diucapkan: "${currentNum.word}", ejaan: ${currentNum.syllables}).
+Angka di layar: "${currentNum.num}" (kata: "${currentNum.word}", ejaan: ${currentNum.syllables}).
 ATURAN: Maksimal 2 kalimat pendek dan ceria. Jika benar/mendekati awali [BENAR], jika belum awali [COBA_LAGI].`;
             } else if (state.mode === "letter") {
                 const currentLetter = getCurrentLetter();
                 systemInstruction = `Kamu adalah "Koko", burung hantu guru PAUD Bahasa Indonesia untuk balita usia 2-5 tahun.
-Di layar ada HURUF "${currentLetter.letter}" dengan gambar "${currentLetter.word}" (${currentLetter.syllables}).
+Huruf di layar: "${currentLetter.letter}" untuk "${currentLetter.word}" (${currentLetter.syllables}).
 ATURAN: Maksimal 2 kalimat pendek dan ceria. Jika benar/mendekati awali [BENAR], jika belum awali [COBA_LAGI].`;
             } else {
                 const currentItem = getCurrentItem();
                 systemInstruction = `Kamu adalah "Koko", burung hantu teman bermain Bahasa Indonesia untuk balita usia 2-5 tahun. Di layar ada gambar "${currentItem.word}".
-Tanggapi ucapan anak dengan antusias, sangat singkat (maksimal 2 kalimat pendek), ramah, dan ajak anak bicara lagi dengan satu pertanyaan ringan.`;
+Tanggapi ucapan anak dengan antusias, maksimal 2 kalimat pendek, ramah, dan ajak bicara lagi dengan 1 pertanyaan ringan.`;
             }
 
             try {
@@ -618,13 +774,11 @@ Tanggapi ucapan anak dengan antusias, sangat singkat (maksimal 2 kalimat pendek)
                         systemInstruction: { parts: [{ text: systemInstruction }] }
                     })
                 });
-                if (!response.ok) throw new Error("API error");
+                if (!response.ok) throw new Error("Gemini API error");
                 const result = await response.json();
                 const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
                 if (text) return text.trim();
-            } catch (err) {
-                // Gunakan fallback lokal jika API gagal / kuota habis
-            }
+            } catch (err) {}
             return localFallback(userText);
         }
 
@@ -639,16 +793,14 @@ Tanggapi ucapan anak dengan antusias, sangat singkat (maksimal 2 kalimat pendek)
                 return `[COBA_LAGI] Hebat sudah mencoba! Yuk bilang pelan-pelan: ${currentItem.syllables}!`;
             } else if (state.mode === "number") {
                 const currentNum = getCurrentNumber();
-                const cleanWord = currentNum.word.toLowerCase();
-                if (cleanInput.includes(cleanWord) || cleanInput.includes(String(currentNum.num))) {
+                if (cleanInput.includes(currentNum.word.toLowerCase()) || cleanInput.includes(String(currentNum.num))) {
                     return `[BENAR] Yeay, hebat! Itu angka ${currentNum.word}!`;
                 }
                 return `[COBA_LAGI] Hebat sudah mencoba! Ayo bilang angka: ${currentNum.syllables}!`;
             } else if (state.mode === "letter") {
                 const currentLetter = getCurrentLetter();
-                const cleanLetter = currentLetter.letter.toLowerCase();
-                const cleanWord = currentLetter.word.toLowerCase();
-                if (cleanInput === cleanLetter || cleanInput.includes(cleanWord) || cleanInput.includes(`huruf${cleanLetter}`)) {
+                const l = currentLetter.letter.toLowerCase();
+                if (cleanInput === l || cleanInput.includes(currentLetter.word.toLowerCase()) || cleanInput.includes(`huruf${l}`)) {
                     return `[BENAR] Yeay, pintar sekali! Huruf ${currentLetter.letter} untuk ${currentLetter.word}!`;
                 }
                 return `[COBA_LAGI] Bagus sekali usahanya! Ayo bilang: ${currentLetter.letter}, ${currentLetter.syllables}!`;
@@ -657,7 +809,7 @@ Tanggapi ucapan anak dengan antusias, sangat singkat (maksimal 2 kalimat pendek)
         }
 
         async function handleChildInput(text) {
-            if (state.isProcessing) return;
+            if (state.isProcessing || !text.trim()) return;
             state.isProcessing = true;
             el.aiSubtitle.textContent = "Koko sedang berpikir...";
 
@@ -728,8 +880,7 @@ Tanggapi ucapan anak dengan antusias, sangat singkat (maksimal 2 kalimat pendek)
                 bounceItemCard();
                 if (speakNow) speakText(letterObj.intro);
             } else {
-                const item = getCurrentItem();
-                el.itemEmoji.textContent = item.emoji;
+                el.itemEmoji.textContent = "💬";
                 el.itemEmoji.classList.remove("hidden");
                 bounceItemCard();
                 if (speakNow) {
@@ -740,40 +891,30 @@ Tanggapi ucapan anak dengan antusias, sangat singkat (maksimal 2 kalimat pendek)
         }
 
         function setActiveModeButton(activeMode) {
-            const inactiveClass = "btn-3d w-12 h-11 sm:w-14 sm:h-12 rounded-full bg-white text-slate-600 shadow-[0_4px_0_#CBD5E1] flex items-center justify-center text-xl sm:text-2xl";
+            const inactiveClass = "btn-3d w-11 h-10 sm:w-14 sm:h-12 rounded-full bg-white text-slate-600 shadow-[0_4px_0_#CBD5E1] flex items-center justify-center text-xl sm:text-2xl";
             el.modeItemBtn.className = inactiveClass;
             el.modeNumberBtn.className = inactiveClass;
             el.modeLetterBtn.className = inactiveClass;
             el.modeChatBtn.className = inactiveClass;
 
             if (activeMode === "item") {
-                el.modeItemBtn.className = "btn-3d w-12 h-11 sm:w-14 sm:h-12 rounded-full bg-indigo-500 text-white shadow-[0_4px_0_#3730A3] flex items-center justify-center text-xl sm:text-2xl";
-                el.categoryBar.classList.remove("opacity-40", "pointer-events-none");
+                el.modeItemBtn.className = "btn-3d w-11 h-10 sm:w-14 sm:h-12 rounded-full bg-indigo-500 text-white shadow-[0_4px_0_#3730A3] flex items-center justify-center text-xl sm:text-2xl";
             } else if (activeMode === "number") {
-                el.modeNumberBtn.className = "btn-3d w-12 h-11 sm:w-14 sm:h-12 rounded-full bg-emerald-500 text-white shadow-[0_4px_0_#047857] flex items-center justify-center text-xl sm:text-2xl";
-                el.categoryBar.classList.add("opacity-40", "pointer-events-none");
+                el.modeNumberBtn.className = "btn-3d w-11 h-10 sm:w-14 sm:h-12 rounded-full bg-emerald-500 text-white shadow-[0_4px_0_#047857] flex items-center justify-center text-xl sm:text-2xl";
             } else if (activeMode === "letter") {
-                el.modeLetterBtn.className = "btn-3d w-12 h-11 sm:w-14 sm:h-12 rounded-full bg-amber-500 text-white shadow-[0_4px_0_#B45309] flex items-center justify-center text-xl sm:text-2xl";
-                el.categoryBar.classList.add("opacity-40", "pointer-events-none");
+                el.modeLetterBtn.className = "btn-3d w-11 h-10 sm:w-14 sm:h-12 rounded-full bg-amber-500 text-white shadow-[0_4px_0_#B45309] flex items-center justify-center text-xl sm:text-2xl";
             } else {
-                el.modeChatBtn.className = "btn-3d w-12 h-11 sm:w-14 sm:h-12 rounded-full bg-pink-500 text-white shadow-[0_4px_0_#BE185D] flex items-center justify-center text-xl sm:text-2xl";
-                el.categoryBar.classList.add("opacity-40", "pointer-events-none");
+                el.modeChatBtn.className = "btn-3d w-11 h-10 sm:w-14 sm:h-12 rounded-full bg-pink-500 text-white shadow-[0_4px_0_#BE185D] flex items-center justify-center text-xl sm:text-2xl";
             }
         }
 
         el.itemCard.addEventListener("click", () => {
             playSound("pop");
             bounceItemCard();
-            if (state.mode === "item") {
-                speakText(getCurrentItem().intro);
-            } else if (state.mode === "number") {
-                speakText(getCurrentNumber().intro);
-            } else if (state.mode === "letter") {
-                speakText(getCurrentLetter().intro);
-            } else {
-                const item = getCurrentItem();
-                speakText(`Ini ${item.word}! Menurutmu ${item.word} itu bagaimana ya?`);
-            }
+            if (state.mode === "item") speakText(getCurrentItem().intro);
+            else if (state.mode === "number") speakText(getCurrentNumber().intro);
+            else if (state.mode === "letter") speakText(getCurrentLetter().intro);
+            else speakText(CHAT_STARTERS[state.itemIndex % CHAT_STARTERS.length]);
         });
 
         el.owlWrapper.addEventListener("click", () => {
@@ -790,83 +931,89 @@ Tanggapi ucapan anak dengan antusias, sangat singkat (maksimal 2 kalimat pendek)
 
         el.nextBtn.addEventListener("click", () => {
             playSound("pop");
-            if (state.mode === "number") {
-                state.numberIndex += 1;
-            } else if (state.mode === "letter") {
-                state.letterIndex += 1;
-            } else {
-                state.itemIndex += 1;
-            }
+            if (state.mode === "number") state.numberIndex += 1;
+            else if (state.mode === "letter") state.letterIndex += 1;
+            else state.itemIndex += 1;
             showCurrentItem(true);
         });
 
-        el.modeItemBtn.addEventListener("click", () => {
-            playSound("pop");
-            state.mode = "item";
-            setActiveModeButton("item");
-            showCurrentItem(true);
-        });
+        el.modeItemBtn.addEventListener("click", () => { playSound("pop"); state.mode = "item"; setActiveModeButton("item"); showCurrentItem(true); });
+        el.modeNumberBtn.addEventListener("click", () => { playSound("pop"); state.mode = "number"; setActiveModeButton("number"); showCurrentItem(true); });
+        el.modeLetterBtn.addEventListener("click", () => { playSound("pop"); state.mode = "letter"; setActiveModeButton("letter"); showCurrentItem(true); });
+        el.modeChatBtn.addEventListener("click", () => { playSound("pop"); state.mode = "chat"; setActiveModeButton("chat"); showCurrentItem(true); });
 
-        el.modeNumberBtn.addEventListener("click", () => {
-            playSound("pop");
-            state.mode = "number";
-            setActiveModeButton("number");
-            showCurrentItem(true);
+        // Uji ketik cepat (tanpa mikrofon)
+        el.toggleTextTestBtn.addEventListener("click", () => {
+            el.textTestForm.classList.toggle("hidden");
         });
-
-        el.modeLetterBtn.addEventListener("click", () => {
-            playSound("pop");
-            state.mode = "letter";
-            setActiveModeButton("letter");
-            showCurrentItem(true);
-        });
-
-        el.modeChatBtn.addEventListener("click", () => {
-            playSound("pop");
-            state.mode = "chat";
-            setActiveModeButton("chat");
-            showCurrentItem(true);
-        });
-
-        document.querySelectorAll(".cat-btn").forEach(btn => {
-            btn.addEventListener("click", () => {
-                playSound("pop");
-                state.category = btn.dataset.cat;
-                state.itemIndex = 0;
-                document.querySelectorAll(".cat-btn").forEach(b => {
-                    b.className = "cat-btn btn-3d px-3 py-1.5 rounded-full bg-white shadow-[0_4px_0_#CBD5E1] text-lg sm:text-xl";
-                });
-                btn.className = "cat-btn btn-3d px-3 py-1.5 rounded-full bg-amber-400 text-white shadow-[0_4px_0_#D97706] text-lg sm:text-xl";
-                showCurrentItem(true);
-            });
+        el.textTestForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const val = el.textTestInput.value.trim();
+            if (!val) return;
+            el.textTestInput.value = "";
+            el.aiSubtitle.textContent = `Kamu bilang: "${val}"`;
+            handleChildInput(val);
         });
 
         // Pengaturan Orang Tua
         el.settingsBtn.addEventListener("click", () => {
+            el.toggleSubtitle.checked = state.showSubtitle;
+            el.speedSlider.value = state.speechRate;
+            el.speedValue.textContent = `${state.speechRate.toFixed(2)}x`;
+            el.apiKeyInput.value = state.apiKey;
+            el.toggleGeminiTts.checked = state.useGeminiTts;
+            pendingVoice = state.voiceName;
+            updateVoiceCardsUI(pendingVoice);
             el.settingsModal.classList.remove("hidden");
         });
-        el.closeSettingsBtn.addEventListener("click", () => {
-            el.settingsModal.classList.add("hidden");
-        });
+
+        el.closeSettingsBtn.addEventListener("click", () => el.settingsModal.classList.add("hidden"));
         el.settingsModal.addEventListener("click", (e) => {
             if (e.target === el.settingsModal) el.settingsModal.classList.add("hidden");
         });
-        el.toggleSubtitle.addEventListener("change", (e) => {
-            el.aiSubtitle.style.opacity = e.target.checked ? "1" : "0";
-        });
+
         el.speedSlider.addEventListener("input", (e) => {
-            state.speechRate = parseFloat(e.target.value);
-            el.speedValue.textContent = `${state.speechRate.toFixed(2)}x`;
+            el.speedValue.textContent = `${parseFloat(e.target.value).toFixed(2)}x`;
         });
-        el.apiKeyInput.addEventListener("change", (e) => {
-            state.apiKey = e.target.value.trim();
+
+        el.toggleApiKeyVisBtn.addEventListener("click", () => {
+            const isPass = el.apiKeyInput.type === "password";
+            el.apiKeyInput.type = isPass ? "text" : "password";
+            el.toggleApiKeyVisBtn.textContent = isPass ? "🙈" : "👁️";
+        });
+
+        document.querySelectorAll(".voice-card").forEach(card => {
+            card.addEventListener("click", () => {
+                playSound("pop");
+                pendingVoice = card.dataset.voice;
+                updateVoiceCardsUI(pendingVoice);
+            });
+        });
+
+        el.saveSettingsBtn.addEventListener("click", () => {
+            state.showSubtitle = el.toggleSubtitle.checked;
+            state.speechRate = parseFloat(el.speedSlider.value);
+            state.apiKey = el.apiKeyInput.value.trim();
+            state.useGeminiTts = el.toggleGeminiTts.checked;
+            state.voiceName = pendingVoice;
+
+            localStorage.setItem("temanBicara_subtitle", String(state.showSubtitle));
+            localStorage.setItem("temanBicara_rate", String(state.speechRate));
             localStorage.setItem("temanBicara_apiKey", state.apiKey);
+            localStorage.setItem("temanBicara_useGeminiTts", String(state.useGeminiTts));
+            localStorage.setItem("temanBicara_voiceName", state.voiceName);
+
+            el.aiSubtitle.style.opacity = state.showSubtitle ? "1" : "0";
+            el.settingsModal.classList.add("hidden");
+            playSound("star");
+            showToast("Pengaturan tersimpan!");
         });
+
         el.resetStarsBtn.addEventListener("click", () => {
             state.stars = 0;
             el.starCount.textContent = "0";
             localStorage.setItem("temanBicara_stars", "0");
-            el.settingsModal.classList.add("hidden");
+            showToast("Koleksi bintang direset!");
         });
 
         // Tampilkan kartu awal saat halaman dimuat
